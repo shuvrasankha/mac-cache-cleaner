@@ -5,8 +5,15 @@ cd "${0:A:h}"
 APP="build/Cache Cleaner.app"
 rm -rf build && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/icon.iconset
 
-swiftc -O -swift-version 5 -target arm64-apple-macos14 -parse-as-library \
-  CacheCleaner.swift -o "$APP/Contents/MacOS/CacheCleaner"
+# Universal binary: Apple silicon + Intel.
+for arch in arm64 x86_64; do
+  swiftc -O -swift-version 5 -target $arch-apple-macos14 -parse-as-library \
+    CacheCleaner.swift -o build/CacheCleaner-$arch
+done
+lipo -create build/CacheCleaner-arm64 build/CacheCleaner-x86_64 -output "$APP/Contents/MacOS/CacheCleaner"
+
+# Pass --no-install to only build (used for releases).
+[[ "$1" == "--no-install" ]] && NO_INSTALL=1
 
 swift make-icon.swift build/icon.png
 for s in 16 32 128 256 512; do
@@ -34,6 +41,11 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 PLIST
 
 codesign --force --sign - "$APP"
+if [[ -n $NO_INSTALL ]]; then
+  ditto -c -k --keepParent "$APP" "build/Cache-Cleaner.zip"
+  echo "Built: build/Cache-Cleaner.zip"
+  exit 0
+fi
 mkdir -p ~/Applications
 rm -rf ~/Applications/"Cache Cleaner.app"
 cp -R "$APP" ~/Applications/

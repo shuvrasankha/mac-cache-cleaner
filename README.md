@@ -21,7 +21,17 @@ It never touches your files, bookmarks, passwords, chat media or offline downloa
 
 If an app that uses a cache is open, that cache starts unticked with a "quit it first" warning.
 
-## Install
+## Download
+
+Grab `Cache-Cleaner.zip` from the [latest release](../../releases/latest), unzip it and move **Cache Cleaner.app** to Applications. Works on Apple silicon and Intel Macs with macOS 14 or later.
+
+The app isn't notarized by Apple, so macOS blocks it the first time. To allow it, try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. Or run:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Cache Cleaner.app"
+```
+
+## Build from source
 
 Requires macOS 14+ and the Xcode Command Line Tools (`xcode-select --install`).
 
